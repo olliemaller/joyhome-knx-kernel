@@ -6,6 +6,7 @@
   <a href="https://github.com/olliemaller/joyhome-knx-kernel/releases"><img src="https://img.shields.io/github/v/release/olliemaller/joyhome-knx-kernel?style=for-the-badge&color=FFFFFF&labelColor=000000" alt="Release"></a>
   <a href="https://github.com/olliemaller/joyhome-knx-kernel/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/olliemaller/joyhome-knx-kernel/build.yml?branch=main&style=for-the-badge&label=build&labelColor=000000" alt="Build"></a>
   <img src="https://img.shields.io/badge/Linux-6.18%20LTS-FFFFFF?style=for-the-badge&logo=linux&logoColor=white&labelColor=000000" alt="Linux 6.18 LTS">
+  <a href="https://github.com/olliemaller/joyhome-knx-kernel/blob/main/LICENSE"><img src="https://img.shields.io/badge/licence-GPL--2.0-FFFFFF?style=for-the-badge&labelColor=000000" alt="Licence: GPL-2.0"></a>
   <a href="https://maller.com.au/projects/joyhome-knx-kernel/"><img src="https://img.shields.io/badge/Read-the%20write--up-FFFFFF?style=for-the-badge&labelColor=000000" alt="Read the write-up"></a>
   <a href="https://maller.com.au/"><img src="https://img.shields.io/badge/Site-maller.com.au-FFFFFF?style=for-the-badge&labelColor=000000" alt="maller.com.au"></a>
 </p>
@@ -116,3 +117,7 @@ The NPU boot is a trial: `npupending.txt` is written before booting the NPU devi
 ## Building by hand
 
 Actions → **Build kernel** → Run workflow. Leave the version blank for the latest 6.18.y, or enter one (e.g. `6.18.63`).
+
+## Licence
+
+GPL-2.0, the same as the Linux kernel. See [LICENSE](LICENSE). The kernel source, the Orange Pi device-tree files this builds on and the NPU driver keep their own licences and copyright notices.
