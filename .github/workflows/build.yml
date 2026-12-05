@@ -29,7 +29,7 @@ on:
         default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: build
@@ -58,20 +58,23 @@ jobs:
         id: ver
         env:
           GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          FORCE: ${{ github.event.inputs.force }}
         run: |
-          v="${{ github.event.inputs.version }}"
+          v="$INPUT_VERSION"
           if [ -z "$v" ]; then
             v=$(git ls-remote --tags https://github.com/gregkh/linux "v${SERIES}.*" \
                 | grep -v '\^{}' | sed 's#.*refs/tags/v##' | sort -V | tail -1)
           fi
           [ -n "$v" ] || { echo "no ${SERIES} release found"; exit 1; }
+          [[ "$v" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || { echo "bad version: $v"; exit 1; }
           rev=$(git rev-parse --short HEAD)
           tag="v${v}-joyhome"
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "pkgver=${v}-1+${rev}" >> "$GITHUB_OUTPUT"
           if gh release view "$tag" >/dev/null 2>&1 \
-             && [ "${{ github.event.inputs.force }}" != "true" ] \
+             && [ "$FORCE" != "true" ] \
              && [ "${{ github.event_name }}" != "push" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "Release $tag already exists, nothing to do."
@@ -209,6 +212,8 @@ jobs:
   release:
     needs: [version, kernel, teflon]
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@v8
         with:
