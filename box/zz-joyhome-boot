@@ -26,6 +26,11 @@ npudtb="/usr/lib/linux-image-$ver/rockchip/rk3566-joyhome-knx-npu.dtb"
 if [ -f "$npudtb" ]; then
 	cp "$npudtb" /boot/joyhome/rk3566-joyhome-knx-npu.dtb.new && mv -f /boot/joyhome/rk3566-joyhome-knx-npu.dtb.new /boot/joyhome/rk3566-joyhome-knx-npu.dtb
 fi
+# the NPU device tree is the default: u-boot still trials it and falls back to
+# the normal one (npupending.txt -> npuoff.txt); "joyhome-npu disable" opts out
+if [ -f /boot/joyhome/rk3566-joyhome-knx-npu.dtb ] && [ ! -e /boot/nonpu.txt ] && [ ! -e /boot/npu.txt ]; then
+	echo on > /boot/npu.txt
+fi
 # the NPU module is built per kernel version: fetch the one for this kernel
 if [ -e /boot/npu.txt ] && [ -x /usr/local/sbin/joyhome-npu ]; then
 	/usr/local/sbin/joyhome-npu module "$ver" || echo "zz-joyhome-boot: couldn't fetch the NPU module for $ver (the NPU won't work until it is installed)" >&2
