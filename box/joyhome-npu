@@ -3,15 +3,18 @@
 #
 #   joyhome-npu enable     install the driver, Teflon and a test model; boot
 #                          with the NPU device tree from the next reboot
-#   joyhome-npu disable    stop using the NPU device tree (next reboot)
+#   joyhome-npu disable    stop using the NPU device tree (next reboot) and
+#                          keep it off across kernel updates
 #   joyhome-npu status     what's installed and whether the NPU is up
 #   joyhome-npu test       MobileNet v1 on the CPU and on the NPU, side by side
 #   joyhome-npu module VER install the NPU driver built for kernel VER
 #                          (called by zz-joyhome-boot when a kernel installs)
 #
-# The NPU boot is a trial like a kernel update: if the box doesn't come up
-# healthy with the NPU device tree, the next boot goes back to the normal one
-# and writes /boot/npuoff.txt. Run "joyhome-npu enable" again to retry.
+# The NPU device tree is the default: each kernel install turns it on unless
+# /boot/nonpu.txt exists. The NPU boot is a trial like a kernel update: if
+# the box doesn't come up healthy with the NPU device tree, the next boot goes
+# back to the normal one and writes /boot/npuoff.txt. Run "joyhome-npu
+# enable" again to retry.
 #
 # Open stack: the "rocket" accel driver with RK3568 support and Mesa's Teflon
 # TensorFlow Lite delegate, from github.com/iav/rk3568-npu and the matching
@@ -74,7 +77,7 @@ cmd_enable() {
 			| tar xz -C "$LIB" ./mobilenet_v1_1.0_224_quant.tflite
 	fi
 	[ -f $B/joyhome/rk3566-joyhome-knx-npu.dtb ] || { echo "No NPU device tree in /boot/joyhome: update the kernel first (joyhome-kernel-update)"; exit 1; }
-	rm -f $B/npuoff.txt $B/npupending.txt
+	rm -f $B/npuoff.txt $B/npupending.txt $B/nonpu.txt
 	echo on > $B/npu.txt
 	sync
 	echo
@@ -85,6 +88,7 @@ cmd_enable() {
 cmd_disable() {
 	need_root
 	rm -f $B/npu.txt $B/npupending.txt $B/npuoff.txt
+	echo off > $B/nonpu.txt   # so kernel updates don't turn it back on
 	sync
 	echo "NPU disabled. Reboot to boot without the NPU device tree."
 }
@@ -93,7 +97,7 @@ cmd_status() {
 	set +eo pipefail   # a missing file is information here, not an error
 	echo "Kernel:         $(uname -r)"
 	echo "Device tree:    $(tr -d '\0' < /proc/device-tree/model)"
-	echo -n "Boot flags:     "; ls $B/npu.txt $B/npupending.txt $B/npuoff.txt 2>/dev/null | tr '\n' ' '; echo
+	echo -n "Boot flags:     "; ls $B/npu.txt $B/npupending.txt $B/npuoff.txt $B/nonpu.txt 2>/dev/null | tr '\n' ' '; echo
 	echo "Driver:         $(lsmod | grep -q '^rocket ' && echo loaded || echo 'not loaded') ($(ls /lib/modules/$(uname -r)/extra/rocket.ko 2>/dev/null || echo 'not installed for this kernel'))"
 	echo "Device:         $(ls /dev/accel/accel0 2>/dev/null || echo 'no /dev/accel/accel0')"
 	echo "Teflon:         $(ls $LIB/libteflon.so 2>/dev/null || echo 'not installed')"
@@ -115,5 +119,5 @@ case "${1:-}" in
 	status) cmd_status ;;
 	test) cmd_test ;;
 	module) shift; cmd_module "$@" ;;
-	*) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+	*) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
