@@ -83,7 +83,7 @@ The first boot of a new kernel is always a trial.
 Each release asset has a GitHub build provenance attestation, so you can check a download was built by this repo's workflow:
 
 ```bash
-gh attestation verify linux-image-6.18.66-joyhome_6.18.66-1+4faca6d_arm64.deb -R olliemaller/joyhome-knx-kernel
+gh attestation verify linux-image-6.18.70-joyhome_6.18.70-1+053b279_arm64.deb -R olliemaller/joyhome-knx-kernel
 ```
 
 `joyhome-kernel-update` doesn't do this on the box; it checks the files against the release's `SHA256SUMS`.
